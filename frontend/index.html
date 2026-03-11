@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SmartSales Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#0f172a;color:white;margin:0}
+.sidebar{width:220px;height:100vh;background:#1e293b;position:fixed;padding:20px}
+.sidebar h2{margin-bottom:30px}
+.sidebar a{display:block;color:white;padding:10px;text-decoration:none;margin-bottom:10px;border-radius:6px}
+.sidebar a:hover{background:#4f46e5}
+.main{margin-left:240px;padding:30px}
+.card{background:white;color:black;padding:20px;border-radius:10px;display:inline-block;margin:10px;width:220px}
+table{width:100%;background:white;color:black;border-radius:10px;margin-top:20px;border-collapse:collapse}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #eee}
+input,button{padding:10px;margin:5px;border-radius:6px;border:1px solid #ccc}
+button{background:#4f46e5;color:white;border:none;cursor:pointer}
+button:hover{opacity:0.9}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>SmartSales</h2>
+<a onclick="showPage('dashboard')">Dashboard</a>
+<a onclick="showPage('sales')">Sales Entry</a>
+<a onclick="showPage('expenses')">Expenses</a>
+</div>
+
+<div class="main">
+
+<div id="dashboard">
+<h1>Dashboard</h1>
+<div class="card"><h3>Total Sales</h3><p id="totalSales">Rs 0</p></div>
+<div class="card"><h3>Total Expenses</h3><p id="totalExpenses">Rs 0</p></div>
+<div class="card"><h3>Profit</h3><p id="profit">Rs 0</p></div>
+</div>
+
+<div id="sales" style="display:none">
+<h1>Sales Entry</h1>
+<input id="salesAmount" placeholder="Sales Amount">
+<button onclick="addSales()">Save</button>
+</div>
+
+<div id="expenses" style="display:none">
+<h1>Expense Entry</h1>
+<input id="expenseAmount" placeholder="Expense Amount">
+<button onclick="addExpense()">Save</button>
+</div>
+
+<h2>Records</h2>
+<table id="recordsTable">
+<thead>
+<tr>
+<th>Type</th>
+<th>Amount (LKR)</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+
+<script>
+function formatLKR(num){
+return "Rs " + Number(num).toLocaleString("en-LK",{minimumFractionDigits:2})
+}
+
+let sales = JSON.parse(localStorage.getItem("sales")||"[]")
+let expenses = JSON.parse(localStorage.getItem("expenses")||"[]")
+
+function saveData(){
+localStorage.setItem("sales",JSON.stringify(sales))
+localStorage.setItem("expenses",JSON.stringify(expenses))
+updateDashboard()
+renderTable()
+}
+
+function addSales(){
+let val=document.getElementById("salesAmount").value
+if(!val)return alert("Enter amount")
+sales.push(Number(val))
+document.getElementById("salesAmount").value=""
+saveData()
+}
+
+function addExpense(){
+let val=document.getElementById("expenseAmount").value
+if(!val)return alert("Enter amount")
+expenses.push(Number(val))
+document.getElementById("expenseAmount").value=""
+saveData()
+}
+
+function updateDashboard(){
+let totalSales=sales.reduce((a,b)=>a+b,0)
+let totalExpenses=expenses.reduce((a,b)=>a+b,0)
+let profit=totalSales-totalExpenses
+
+document.getElementById("totalSales").innerText=formatLKR(totalSales)
+document.getElementById("totalExpenses").innerText=formatLKR(totalExpenses)
+document.getElementById("profit").innerText=formatLKR(profit)
+}
+
+function renderTable(){
+let tbody=document.querySelector("#recordsTable tbody")
+tbody.innerHTML=""
+
+sales.forEach(v=>{
+tbody.innerHTML+=`<tr><td>Sale</td><td>${formatLKR(v)}</td></tr>`
+})
+
+expenses.forEach(v=>{
+tbody.innerHTML+=`<tr><td>Expense</td><td>${formatLKR(v)}</td></tr>`
+})
+}
+
+function showPage(p){
+document.getElementById("dashboard").style.display="none"
+document.getElementById("sales").style.display="none"
+document.getElementById("expenses").style.display="none"
+document.getElementById(p).style.display="block"
+}
+
+updateDashboard()
+renderTable()
+</script>
+
+</body>
+</html>

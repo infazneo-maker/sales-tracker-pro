@@ -1,0 +1,11 @@
+CREATE TABLE sales(
+id SERIAL PRIMARY KEY,
+date DATE,
+amount DECIMAL
+);
+
+CREATE TABLE expenses(
+id SERIAL PRIMARY KEY,
+date DATE,
+amount DECIMAL
+);
